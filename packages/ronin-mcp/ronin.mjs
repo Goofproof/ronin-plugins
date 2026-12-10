@@ -818,6 +818,7 @@ export const commands = {
       const matches = link.sha256 ? got === link.sha256 : null;
       if (matches === false) return { ok: false, error: 'the file at that address is not the one you kept: sha256 differs. Not written.', expected: link.sha256, got, bytes: b.length };
       const to = resolve(String(opt.out ?? (basename(new URL(link.url).pathname) || name)));
+      if (existsSync(to) && !opt.force) return { ok: false, error: `${to} already exists; pass --force or --out FILE` };
       writeFileSync(to, b);
       return { ok: true, name, url: link.url, out: to, bytes: b.length, sha256: got, checked: matches === true, ...(matches === null ? { warning: 'no sha256 was kept for this link, so nothing was checked' } : {}), signed_by_you: v.signed_by_you };
     }
